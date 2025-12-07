@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOWER SHOP</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+ /* ====== GLOBAL ====== */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #ffe6f2;
+}
+
+/* ====== HEADER ====== */
+header {
+  background: #ffb6d9;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 3px solid #ff5ca8;
+}
+
+/* Profile */
+.profile {
+  display: flex;
+  align-items: center;
+}
+.profile img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin-right: 10px;
+  border: 2px solid #fff;
+}
+.profile h3 {
+  margin: 0;
+  color: #fff;
+  font-family: 'Pacifico', cursive;
+}
+.profile p {
+  color: #fff;
+  font-size: 14px;
+  margin: 2px 0;
+}
+.logout-btn {
+  margin-left: 15px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #ff5ca8;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ====== FILTERS ====== */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filters select {
+  padding: 6px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+}
+.filters button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #ff5ca8;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.filters button:hover {
+  background: #ff3c96;
+}
+
+/* ====== PRODUCT GRID ====== */
+main {
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.product-card {
+  background: white;
+  border-radius: 15px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s;
+}
+.product-card:hover {
+  transform: scale(1.05);
+}
+.product-card img {
+  width: 100%;
+  border-radius: 15px;
+}
+.product-card h4 {
+  margin: 5px 0;
+  color: #ff3c96;
+}
+.product-card p {
+  font-size: 14px;
+  margin: 3px 0;
+}
+.product-card button {
+  padding: 6px 12px;
+  background: #ff5ca8;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 5px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.product-card button:hover {
+  background: #ff3c96;
+}
+
+/* ====== MODAL GLOBAL ====== */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  overflow-y: auto;
+  max-height: 80%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ff5ca8;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ====== LIST ITEMS ====== */
+.cart-item, 
+.history-item {
+  margin-bottom: 5px;
+  padding: 5px;
+  background: #fff0f5;
+  border-radius: 10px;
+}
+
+.history-item:hover {
+  background: #ffd6e0;
+}
+
+.history-detail img {
+  width: 100%;
+  border-radius: 15px;
+  margin-bottom: 10px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="profile">
+    <img src="images/32.png" alt="Profile">
+    <div>
+      <h3>Flowers Shop</h3>
+      <p>Rating: <span id="shopRating">4.9</span> ⭐⭐⭐⭐☆ | Pengikut: <span id="followers">5k</span></p>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="filters">
+    <label>Sort by: 
+      <select id="sortSelect" onchange="sortProducts()">
+        <option value="az">A-Z</option>
+        <option value="priceLowHigh">Harga Rendah-Tinggi</option>
+        <option value="priceHighLow">Harga Tinggi-Rendah</option>
+      </select>
+    </label>
+    <button onclick="toggleCartModal()">Keranjang 🛒</button>
+    <button onclick="toggleHistoryModal()">History 📜</button>
+    <button onclick="goToAbout()">Tentang Kami 🌸</button>
+
+
+  </div>
+</header>
+
+<main id="productsContainer"></main>
+
+<!-- Modal Keranjang -->
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+    <h3>Keranjang</h3>
+    <div id="cartItems"></div>
+    <p>Total: Rp <span id="totalPrice">0</span></p>
+    <button onclick="goToCheckout()">Checkout</button>
+  </div>
+</div>
+
+<!-- Modal Deskripsi Produk -->
+<div class="modal" id="descModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal('descModal')">×</button>
+    <img id="modalImg" src="" alt="" style="width:100%;border-radius:15px;">
+    <h4 id="modalName"></h4>
+    <p id="modalDesc"></p>
+    <p>Rp <span id="modalPrice"></span></p>
+    <p>Stok: <span id="modalStock"></span></p>
+    <p>Rating: <span id="modalRating"></span> ⭐</p>
+  </div>
+</div>
+
+<!-- Modal History Detail -->
+<div class="modal" id="historyModal">
+  <div class="modal-content" id="historyContent">
+    <button class="close-btn" onclick="closeModal('historyModal')">×</button>
+  </div>
+</div>
+<!-- Modal Tentang Kami -->
+<div id="aboutModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close" onclick="toggleAboutModal()">&times;</span>
+    <h2>Tentang Kami 🌸</h2>
+    <p>Flowers Shop menyediakan berbagai jenis bunga segar dan buket cantik untuk semua kebutuhan Anda.</p>
+  </div>
+</div>
+
+<script>
+// LOGIN CHECK
+if(localStorage.getItem('isLoggedIn')!=='true'){window.location.href='index.html';}
+function logout(){localStorage.removeItem('isLoggedIn'); window.location.href='index.html';}
+
+
+
+// DATA PRODUK 1-30
+function formatRupiah(angka) {
+  return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+let products = [
+{id:1,name:"Gift Boneka Wisuda",
+description:"Gift boneka wisuda adalah boneka lembut dengan toga dan topi wisuda, cocok sebagai hadiah kelulusan yang manis dan bermakna. Hadiah ini menjadi kenang-kenangan spesial untuk merayakan pencapaian orang tersayang.",
+price:25000,stock:10,image:"images/1.jpg",rating:4.8},
+
+{id:2,name:"Mini Bear Bouquet ",
+description:"Buket berisi boneka beruang mini yang menggemaskan dan ada tambahan sedikit bunga untuk menambah hiasan, cocok untuk hadiah simpel tapi berkesan. Nb:Harga bisa berubah sesuai request isian.",
+price:35000,stock:15,image:"images/2.jpg",rating:4.9},
+
+{id:3,name:"Bloomy Rose",description:"Buket mawar cantik dengan tampilan lembut dan elegan, cocok untuk hadiah romantis atau momen spesial. Nb:Harga bisa berubah sesuai request isian.",
+price:100000,stock:12,image:"images/3.jpg",rating:4.7},
+
+{id:4,name:"Eternal Frame Bouquet",description:"Buket cantik dengan bunga kawat berdesain detail dan foto berbingkai manis, simbol cinta dan kenangan yang abadi.",
+price:65000,stock:8,image:"images/4.jpg",rating:4.6},
+
+{id:5,name:"BloomAir Bouquet",description:"Buket balon cantik dipadukan dengan bunga fresh/artificial, memberi tampilan elegan dan modern untuk segala momen spesial.",
+price:95000,stock:9,image:"images/5.jpg",rating:4.9},
+
+{id:6,name:"FlowerBurst Balloon Bouquet",description:"Buket balon berbentuk bunga dengan kombinasi warna ceria yang menggambarkan kebahagiaan. Cocok untuk memberikan suasana hangat dan penuh semangat kepada penerima.",
+price:75000,stock:7,image:"images/6.jpg",rating:4.5},
+
+{id:7,name:"PinkTreats Bouquet",description:"Buket snack bernuansa pink yang dirangkai manis dan feminin. Cocok untuk hadiah ulang tahun, kejutan sahabat, atau kado manis untuk pasangan. Nb:Harga bisa berubah sesuai request isian.",
+price:85000,stock:25,image:"images/7.jpg",rating:4.8},
+
+{id:8,name:"Coffee Bliss Bouquet",description:"Buket kopi berisi pilihan sachet kopi favorit yang dirangkai elegan. Cocok untuk pecinta kopi yang ingin kejutan praktis dan berkesan. Nb:Harga bisa berubah sesuai request isian.",
+price:75000,stock:14,image:"images/8.jpg",rating:4.7},
+
+{id:9,name:"PinkSkin Beauty Bouquet",description:"Buket skincare bertema pink yang manis dan estetik. Didesain untuk menyampaikan perhatian dan kasih sayang dengan cara cantik. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:50000,stock:20,image:"images/9.jpg",rating:4.6},
+
+{id:10,name:"Lovely Money Bouquet",description:"Rangkaian uang dengan dekorasi lembut dan feminin. Hadiah yang unik, cantik, dan penuh perhatian. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:50000,stock:10,image:"images/10.jpg",rating:4.8},
+
+{id:11,name:"MoneyCake Tower",description:"Kue bertingkat dari lembaran uang yang disusun rapi seperti cake asli. Cocok untuk hadiah ulang tahun atau kejutan mewah yang berkesan. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:100000,stock:10,image:"images/11.jpg",rating:4.5},
+
+{id:12,name:"SweetBear Floral",description:"Kombinasi bunga bernuansa pink dan boneka kecil yang imut. Cocok untuk ulang tahun, wisuda, atau kasih sayang spesial.",
+price:95000,stock:12,image:"images/12.jpg",rating:4.6},
+
+{id:13,name:"SandalBloom Gift",description:"Buket berisi sandal yang dihias dengan bunga dan pita, memberikan tampilan unik dan cantik untuk hadiah yang beda dari biasanya.",
+price:75000,stock:8,image:"images/13.jpg",rating:4.7},
+
+{id:14,name:"AromaKitchen Bouquet",description:"Buket berisi aneka bumbu dapur seperti cabai, bawang, dan rempah, disusun cantik seperti bunga. Praktis sekaligus estetik untuk hadiah unik.",
+price:85000,stock:15,image:"images/14.jpg",rating:4.5},
+
+{id:15,name:"SecretBloom Balloon Gift",description:"Balon berisi bunga tersembunyi yang terlihat indah ketika terkena cahaya. Hadiah unik yang langsung mencuri perhatian.",
+price:130000,stock:10,image:"images/15.jpg",rating:4.6},
+
+{id:16,name:"Soft Cloud Bouquet",description:"Terinspirasi dari awan lembut, buket ini dibuat dari kawat bulu berwarna pastel yang memberikan kesan dreamy dan estetik. Sangat pas untuk dekorasi kamar atau hadiah sahabat.",
+price:85000,stock:20,image:"images/16.jpg",rating:4.7},
+
+{id:17,name:"Pastel Hijab Charm",description:"Pilihan buket lucu dan lembut dengan dominasi warna pink, peach, dan lilac. Setiap jilbab dibentuk menyerupai bunga kecil yang tampak cantik saat difoto. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:40000,stock:18,image:"images/17.jpg",rating:4.6},
+
+{id:18,name:"Elegant Satin Charm",description:"Buket pita satin dengan desain minimalis dan modern. Fokus pada bentuk bunga yang rapi, clean, dan classy. Dipadukan dengan wrapping paper premium untuk tampilan yang lebih anggun.",
+price:150000,stock:12,image:"images/18.jpg",rating:4.8},
+
+{id:19,name:"Tobacco Gift Bloom",description:"Rangkaian buket rokok yang dibuat dengan penataan modern. Ditambah dekorasi seperti pita, bunga kering, atau aksen emas untuk memberikan sentuhan eksklusif. Pas untuk ulang tahun atau surprise gift. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:50000,stock:14,image:"images/19.jpg",rating:4.7},
+
+{id:20,name:"Floral Bag Bouquet",description:"Buket unik berbentuk tas cantik yang berisi rangkaian bunga segar/artificial. Dibuat dengan komposisi warna yang lembut, memberikan kesan elegan dan feminin. Cocok untuk hadiah ulang tahun, bridesmaid gift, atau kado spesial.",
+price:60000,stock:8,image:"images/20.jpg",rating:4.9},
+
+{id:21,name:"Fresh Flower",description:"Buket bunga segar bernuansa cerah seperti daisy, sunflower, atau carnation. Memberikan kesan hangat, fresh, dan ceria seperti pagi hari.",
+price:35000,stock:10,image:"images/21.jpg",rating:4.6},
+
+{id:22,name:"Mini Bouquet",description:"Mini buket ukuran kecil yang manis dan simple, cocok untuk hadiah kecil tapi bermakna. Dibungkus dengan kertas pastel yang cantik.",
+price:25000,stock:15,image:"images/22.jpg",rating:4.8},
+
+{id:23,name:"Yakult Surprise Bouquet",description:"Buket Yakult yang dibungkus wrapping warna cerah. Memberikan kesan ceria dan cocok untuk kejutan ulang tahun. Nb:harga yang tertera hanya untuk biaya jasa.",
+price:50000,stock:9,image:"images/23.jpg",rating:4.7},
+
+{id:24,name:"Super Queen Midnight Series",description:"Desain full hitam dengan sentuhan pita satin hitam/abu. Memberikan kesan elegan, misterius, dan premium. Sering dipilih untuk buket cowok atau acara high-class.",
+price:80000,stock:12,image:"images/24.jpg",rating:4.9},
+
+{id:25,name:"Buket Flutter Bloom",description:"Buket bunga segar yang dihiasi dengan ornamen kupu-kupu berwarna-warni, memberikan sentuhan hidup dan alami. Cocok untuk hadiah yang ingin tampil beda dan penuh keindahan alam.",
+price:65000,stock:11,image:"images/25.jpg",rating:4.6},
+
+{id:26,name:"FloraBottle Gift",description:"Bunga segar cantik dalam botol kaca elegan, hadiah unik yang cocok untuk mempercantik ruangan dan momen spesial.",
+price:70000,stock:13,image:"images/26.jpg",rating:4.7},
+
+{id:27,name:"FloraBottle Gift",description:"Bunga segar cantik dalam botol kaca elegan, hadiah unik yang cocok untuk mempercantik ruangan dan momen spesial",
+price:70000,stock:9,image:"images/27.jpg",rating:4.8},
+
+{id:28,name:"Veggie Delight Bouquet",description:"Rangkaian sayuran segar pilihan yang cantik dan penuh warna, hadiah sehat dan unik untuk berbagai momen spesial.",
+price:55000,stock:10,image:"images/28.jpg",rating:4.9},
+
+{id:29,name:"Brick Blooms Bouquet",description:"Buket unik yang terbuat dari susunan balok LEGO warna-warni, cocok sebagai hadiah kreatif dan penuh kesan untuk penggemar LEGO segala usia.",
+price:250000,stock:8,image:"images/29.jpg",rating:4.7},
+
+{id:30,name:"Pocky Delight Bouquet",description:"Buket manis berisi berbagai varian Pocky yang disusun cantik, cocok untuk hadiah cemilan spesial yang penuh kehangatan dan kesenangan.",
+price:60000,stock:12,image:"images/30.jpg",rating:4.8}
+];
+
+
+
+
+
+let cart = JSON.parse(localStorage.getItem('cart')||'[]');
+let history = JSON.parse(localStorage.getItem('history')||'[]');
+
+function loadProducts(){
+  const container=document.getElementById('productsContainer');
+  container.innerHTML='';
+  products.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='product-card';
+    div.innerHTML=`
+      <img src="${p.image}" alt="${p.name}">
+      <h4>${p.name}</h4>
+      <p>Rp. ${formatRupiah(p.price)}</p>
+      <p>Stok: <span id="stock-${p.id}">${p.stock}</span></p>
+      <p>Rating: ${p.rating} ⭐</p>
+      <button onclick="showDesc(${p.id})">Deskripsi</button>
+      <button onclick="addToCart(${p.id})" ${p.stock===0?'disabled':''}>Tambah ke Keranjang</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addToCart(id){
+  const product=products.find(p=>p.id===id);
+  if(product.stock>0){
+    const item=cart.find(c=>c.id===id);
+    if(item)item.qty+=1;
+    else cart.push({id:product.id,name:product.name,price:product.price,qty:1});
+    product.stock-=1;
+    document.getElementById(`stock-${id}`).textContent=product.stock;
+    saveCart();
+    loadCart();
+  }
+}
+
+function loadCart(){
+  const cartContainer=document.getElementById('cartItems');
+  cartContainer.innerHTML='';
+  let total=0;
+  cart.forEach(item=>{
+    total+=item.price*item.qty;
+    const div=document.createElement('div');
+    div.className='cart-item';
+   div.innerHTML = `<strong>${item.name}</strong> x${item.qty} - Rp. ${formatRupiah(item.price * item.qty)}`;
+    cartContainer.appendChild(div);
+  });
+  document.getElementById('totalPrice').textContent=total;
+}
+
+function saveCart(){localStorage.setItem('cart',JSON.stringify(cart));}
+function goToCheckout(){if(cart.length===0) alert("Keranjang kosong!"); else window.location.href='checkout.html';}
+function sortProducts(){
+  const type=document.getElementById('sortSelect').value;
+  if(type==='az') products.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(type==='priceLowHigh') products.sort((a,b)=>a.price-b.price);
+  else if(type==='priceHighLow') products.sort((a,b)=>b.price-a.price);
+  loadProducts();
+}
+
+// MODAL DESKRIPSI
+function showDesc(id){
+  const p=products.find(pr=>pr.id===id);
+  document.getElementById('modalImg').src=p.image;
+  document.getElementById('modalName').textContent=p.name;
+  document.getElementById('modalDesc').textContent=p.description;
+  document.getElementById('modalPrice').textContent = formatRupiah(p.price);
+  document.getElementById('modalStock').textContent=p.stock;
+  document.getElementById('modalRating').textContent=p.rating;
+  document.getElementById('descModal').style.display='flex';
+}
+
+function closeModal(modalId){document.getElementById(modalId).style.display='none';}
+
+// Toggle Modal Keranjang & History
+function toggleCartModal(){document.getElementById('cartModal').style.display='flex'; loadCart();}
+function toggleHistoryModal(){document.getElementById('historyModal').style.display='flex'; loadHistory();}
+
+// HISTORY
+function loadHistory() {
+  const historyDiv = document.getElementById('historyContent');
+  historyDiv.innerHTML = `
+    <button class="close-btn" onclick="closeModal('historyModal')">×</button>
+    <h3>History Belanja</h3>
+  `;
+
+  if (history.length === 0) {
+    historyDiv.innerHTML += '<p>Belum ada transaksi</p>';
+    return;
+  }
+
+  history.slice(-5).reverse().forEach((h, index) => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+
+    div.innerHTML = `
+      <p><strong>Transaksi ${history.length - index}</strong></p>
+      <p>Total: Rp ${formatRupiah(h.total)}</p>
+      <p>Tanggal: ${h.date}</p>
+      <a href="history.html" style="color:#ff3c96; font-weight:600; text-decoration:none;">Lihat Semua Riwayat &raquo;</a>
+    `;
+
+    // Klik anywhere di div langsung ke halaman history.html
+    div.style.cursor = 'pointer';
+    div.onclick = () => {
+      // (Opsional) Simpan transaksi terakhir di localStorage jika mau tampilkan detail di history.html
+      localStorage.setItem('lastInvoice', JSON.stringify(h));
+      window.location.href = 'history.html';
+    };
+
+    historyDiv.appendChild(div);
+  });
+}
+
+
+function goToAbout() {
+  window.location.href = "about.html"; // arahkan ke halaman tujuan
+}
+
+
+// LOAD AWAL
+loadProducts();
+</script>
+</body>
+</html>

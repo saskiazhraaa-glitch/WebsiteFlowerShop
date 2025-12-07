@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History | FLOWER SHOP</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Pacifico&display=swap">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#FFEAF4;
+}
+
+/* ================= HEADER ================= */
+header{
+    background:#FFB6D9;
+    padding:25px 0;
+    text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    border-bottom:4px solid #FF5CA8;
+}
+
+.shop-name{
+    font-size:30px;
+    font-family:'Pacifico', cursive;
+    color:#6A1B9A;
+}
+
+.rating{
+    color:#880E4F;
+    font-weight:600;
+    font-size:16px;
+    margin-top:5px;
+}
+
+/* ================= BACK BUTTON ================= */
+.back-btn{
+    display:inline-block;
+    padding:12px 24px;
+    background:#FF5CA8;
+    color:white;
+    border:none;
+    border-radius:12px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:14px;
+    margin:20px 0;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:#F50057;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+    padding:25px;
+    max-width:800px;
+    margin:auto;
+}
+
+.container h2{
+    color:#AD1457;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+/* ================= HISTORY CARD ================= */
+.card{
+    background:white;
+    padding:18px;
+    border-radius:15px;
+    margin-bottom:15px;
+    border:2px solid #FFB6D9;
+    box-shadow:0 4px 12px rgba(0,0,0,0.07);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.02);
+    box-shadow:0 6px 16px rgba(0,0,0,0.12);
+}
+
+.card h3{
+    margin:0 0 8px 0;
+    color:#D81B60;
+    font-size:20px;
+}
+
+.card p{
+    margin:4px 0;
+    color:#4A148C;
+    font-size:14px;
+}
+
+/* Button Lihat */
+.btn{
+    margin-top:10px;
+    background:#FF80AB;
+    padding:10px 16px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    color:white;
+    transition:0.3s;
+    font-size:14px;
+}
+
+.btn:hover{
+    background:#F50057;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="shop-name">FLOWER SHOP</div>
+    <div class="rating">⭐ 4.9 / 5 (5K)</div>
+</header>
+
+<div class="container">
+
+    <!-- BUTTON KEMBALI -->
+    <button class="back-btn" onclick="window.location.href='shop.html'">← Kembali ke Shop</button>
+
+    <h2>📜 Riwayat Invoice</h2>
+
+    <div id="listHistory"></div>
+</div>
+
+<script>
+// Ambil data history dari localStorage
+let historyData = JSON.parse(localStorage.getItem("history")) || [];
+
+// Fungsi tampilkan list history
+function loadHistory(){
+    const wrap = document.getElementById("listHistory");
+
+    if(historyData.length === 0){
+        wrap.innerHTML = `<p style="color:#AD1457;font-style:italic;text-align:center;">Belum ada histori pembelian.</p>`;
+        return;
+    }
+
+    wrap.innerHTML = "";
+
+    historyData.forEach((inv, index) => {
+        const invoiceNumber = inv.invoiceId || (index + 1); 
+        const customerName = inv.customerName || inv.name || "-";
+        const paymentMethod = inv.payment || inv.method || "-";
+        const total = inv.total || 0;
+        const date = inv.date || "-";
+
+        wrap.innerHTML += `
+            <div class="card">
+                <h3>Invoice #${invoiceNumber}</h3>
+                <p><b>Tanggal:</b> ${date}</p>
+                <p><b>Nama:</b> ${customerName}</p>
+                <p><b>Metode Pembayaran:</b> ${paymentMethod}</p>
+                <p><b>Total:</b> Rp ${total.toLocaleString('id-ID')}</p>
+
+                <button class="btn" onclick="lihatInvoice(${index})">Lihat Invoice</button>
+            </div>
+        `;
+    });
+}
+
+// Fungsi klik lihat invoice
+function lihatInvoice(index){
+    window.location.href = `invoice.html?id=${index}`;
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>

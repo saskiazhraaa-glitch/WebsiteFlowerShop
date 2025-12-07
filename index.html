@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - FLOWER SHOP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+    body {
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg, #ffc1e3, #ffe6f2);
+    }
+
+    .login-container{
+      background:white;
+      padding:40px 30px;
+      border-radius:20px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.2);
+      text-align:center;
+      width:320px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .login-container::before {
+      content:"";
+      position:absolute;
+      top:-50%;
+      left:-50%;
+      width:200%;
+      height:200%;
+      background:radial-gradient(circle, #ffb6d9 0%, #ffc1e3 70%);
+      transform:rotate(45deg);
+      z-index:0;
+    }
+
+    .login-container *{position:relative; z-index:1;}
+
+    .login-container h2{
+      font-family:'Pacifico', cursive;
+      color:#ff5ca8;
+      margin-bottom:25px;
+      font-size:32px;
+    }
+
+    .login-container input{
+      width:100%;
+      padding:12px 15px;
+      margin:10px 0;
+      border-radius:10px;
+      border:1px solid #ffc1e3;
+      font-size:16px;
+      outline:none;
+      transition:0.3s;
+    }
+    .login-container input:focus{
+      border-color:#ff5ca8;
+      box-shadow:0 0 8px #ff5ca8;
+    }
+
+    .login-container button{
+      width:100%;
+      padding:12px;
+      margin-top:15px;
+      border:none;
+      border-radius:10px;
+      background:#ff5ca8;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    .login-container button:hover{
+      background:#ff3c96;
+    }
+
+    .error{
+      color:red;
+      font-size:14px;
+      margin-top:8px;
+      min-height:18px;
+    }
+
+    .cute-icon{
+      font-size:40px;
+      color:#ff5ca8;
+      margin-bottom:15px;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce{
+      0%{transform:translateY(0);}
+      100%{transform:translateY(-10px);}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="cute-icon">🌸</div>
+    <h2>FLOWER SHOP</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </div>
+
+  <script>
+    function login(){
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const error = document.getElementById('loginError');
+      if(username==='pembeli' && password==='12345678'){
+        localStorage.setItem('isLoggedIn','true');
+        window.location.href='shop.html';
+      } else {
+        error.textContent = "Username atau password salah!";
+      }
+    }
+
+    // Redirect jika sudah login
+    if(localStorage.getItem('isLoggedIn')==='true'){
+      window.location.href='shop.html';
+    }
+  </script>
+</body>
+</html>

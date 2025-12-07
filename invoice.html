@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice - Cute Knitting Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39&display=swap" rel="stylesheet">
+
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#ffe6f2;padding:20px;}
+.invoice-container{
+    max-width:800px;margin:auto;background:white;padding:20px;
+    border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+h1,h2{
+    font-family:'Pacifico',cursive;color:#ff3c96;text-align:center;margin:5px 0;
+}
+h3{color:#ff3c96;margin-bottom:5px;}
+table{width:100%;border-collapse:collapse;margin-top:15px;}
+th,td{border:1px solid #ff5ca8;padding:10px;text-align:center;}
+th{background:#ff5ca8;color:white;}
+.total{text-align:right;font-weight:bold;margin-top:10px;}
+.btn-container{text-align:center;margin-top:15px;}
+button{
+    padding:10px 15px;border:none;border-radius:10px;
+    background:#ff5ca8;color:white;cursor:pointer;
+    font-weight:600;margin:0 5px;transition:0.3s;
+}
+button:hover{background:#ff3c96;}
+.barcode{
+    font-family:'Libre Barcode 39',cursive;
+    font-size:32px;text-align:center;margin:15px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="invoice-container">
+
+  <h1>FLOWER SHOP</h1>
+  <p style="text-align:center;">Jl.Tidur Siang 01 , Kec Mager ,Kota Rebahan</p>
+<p style="text-align:center;">Nomor Pengaduan 📱 WhatsApp: 0812-3456-7890</p>
+  <h2>Invoice</h2>
+
+  <div class="barcode" id="barcode"></div>
+
+  <h3>Informasi Pembeli</h3>
+  <p><strong>Nama:</strong> <span id="invName"></span></p>
+  <p><strong>Alamat:</strong> <span id="invAddress"></span></p>
+  <p><strong>No HP:</strong> <span id="invPhone"></span></p>
+  <p><strong>Metode Pembayaran:</strong> <span id="invMethod"></span></p>
+  <p><strong>Kode Pembayaran:</strong> <span id="invCode"></span></p>
+  <p><strong>Kurir:</strong> <span id="invCourier"></span></p>
+  <p><strong>Estimasi Tiba:</strong> <span id="invETA"></span></p>
+  <p><strong>Tanggal:</strong> <span id="invDate"></span></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th>Qty</th>
+        <th>Harga</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody id="invTable"></tbody>
+  </table>
+
+  <p class="total">Total: Rp <span id="invTotal"></span></p>
+
+  <div class="btn-container">
+    <button onclick="window.print()">Cetak Invoice</button>
+    <button onclick="window.location.href='history.html'">Kembali ke History</button>
+  </div>
+
+</div>
+
+<script>
+// Ambil index invoice dari URL
+const params = new URLSearchParams(window.location.search);
+const invId = params.get("id");
+
+// Ambil history dari localStorage
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+// Validasi invoice
+if (invId === null || !history[invId]) {
+    alert("Invoice tidak ditemukan!");
+    window.location.href = "history.html";
+}
+
+let transaction = history[invId];
+
+// Barcode random
+const barcodeNum = 'INV' + Math.floor(10000000 + Math.random() * 90000000);
+document.getElementById('barcode').textContent = '*' + barcodeNum + '*';
+
+// Ambil properti dengan fallback
+const name = transaction.name || transaction.customerName || "-";
+const address = transaction.address || transaction.customerAddress || "-";
+const phone = transaction.phone || transaction.customerPhone || "-";
+const method = transaction.method || transaction.payment || "-";
+const paymentCode = transaction.paymentCode || "-";
+const cart = transaction.cart || transaction.items || [];
+const total = transaction.total || 0;
+const date = transaction.date || "-";
+
+// Kurir random
+const couriers = ["JNE", "J&T", "SiCepat", "Pos Indonesia"];
+const courier = couriers[Math.floor(Math.random() * couriers.length)];
+const eta = Math.floor(2 + Math.random() * 5) + " hari";
+
+// Tampilkan info
+document.getElementById('invName').textContent = name;
+document.getElementById('invAddress').textContent = address;
+document.getElementById('invPhone').textContent = phone;
+document.getElementById('invMethod').textContent = method;
+document.getElementById('invCode').textContent = paymentCode;
+document.getElementById('invDate').textContent = date;
+document.getElementById('invCourier').textContent = courier;
+document.getElementById('invETA').textContent = eta;
+
+// Tampilkan produk
+const tbody = document.getElementById('invTable');
+cart.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.qty}</td>
+        <td>Rp ${item.price.toLocaleString('id-ID')}</td>
+        <td>Rp ${(item.price * item.qty).toLocaleString('id-ID')}</td>
+    `;
+    tbody.appendChild(tr);
+});
+
+// Total
+document.getElementById('invTotal').textContent = total.toLocaleString('id-ID');
+</script>
+
+</body>
+</html>

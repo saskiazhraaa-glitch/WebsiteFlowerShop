@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - FLOWER SHOP</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;font-family:'Poppins',sans-serif;background:#ffe6f2;}
+  header{
+    background:#ffb6d9;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:3px solid #ff5ca8;
+  }
+  header h2{margin:0;color:white;font-family:'Pacifico',cursive;}
+  main{padding:20px; max-width:800px; margin:auto;}
+  table{width:100%; border-collapse:collapse; margin-bottom:20px;}
+  table, th, td{border:1px solid #ff5ca8;}
+  th, td{padding:10px; text-align:center;}
+  th{background:#ff5ca8; color:white;}
+  .total{font-weight:bold; text-align:right; padding-right:10px;}
+  .payment{
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  }
+  .payment label{display:block;margin:10px 0 5px;}
+  .payment input[type=text], .payment textarea, .payment select{
+    width:100%; padding:8px; border-radius:10px; border:1px solid #ff5ca8;
+  }
+  .payment textarea{resize:none;}
+  .payment button{
+    margin-top:15px;
+    padding:10px 15px;
+    background:#ff5ca8;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .payment button:hover{background:#ff3c96;}
+  .back-btn{
+    margin-top:10px;
+    display:inline-block;
+    padding:6px 12px;
+    background:white;
+    color:#ff5ca8;
+    border:2px solid #ff5ca8;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:600;
+  }
+  .back-btn:hover{background:#ff5ca8;color:white;}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>Checkout</h2>
+</header>
+
+<main>
+  <h3>Keranjang Anda</h3>
+  <table id="cartTable">
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th>Qty</th>
+        <th>Harga</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Barang keranjang akan muncul di sini -->
+    </tbody>
+  </table>
+  <p class="total">Total: Rp <span id="totalPrice">0</span></p>
+
+  <div class="payment">
+    <h3>Formulir Pembayaran</h3>
+    <label for="name">Nama Pemesan:</label>
+    <input type="text" id="name" placeholder="Masukkan nama Anda">
+    
+    <label for="address">Alamat:</label>
+    <textarea id="address" rows="3" placeholder="Masukkan alamat lengkap"></textarea>
+    
+    <label for="phone">Nomor HP:</label>
+    <input type="text" id="phone" placeholder="Masukkan nomor HP">
+    
+    <label for="method">Metode Pembayaran:</label>
+    <select id="method">
+      <option value="COD">COD (Bayar di tempat)</option>
+      <option value="BRIVA">BRIVA</option>
+      <option value="Transfer">Transfer Bank</option>
+    </select>
+    
+    <button onclick="payNow()">Bayar Sekarang</button>
+  </div>
+
+  <a href="shop.html" class="back-btn">Kembali ke Shop</a>
+</main>
+
+<script>
+// ===== LOGIN CHECK =====
+if(localStorage.getItem('isLoggedIn')!=='true'){
+  window.location.href='login.html';
+}
+
+// ===== SETUP PRODUCTS DEFAULT =====
+if(!localStorage.getItem('products')){
+  const defaultProducts = [];
+  for(let i=1;i<=30;i++){
+    defaultProducts.push({
+      id:i,
+      name:`Produk ${i}`,
+      price:10000 + i*1000,
+      brivaCode:`BRV${1000+i}`,
+      bankCode:`TF${1000+i}`,
+      stock:10
+    });
+  }
+  localStorage.setItem('products', JSON.stringify(defaultProducts));
+}
+let products = JSON.parse(localStorage.getItem('products'));
+
+// ===== LOAD KERANJANG =====
+let cart = JSON.parse(localStorage.getItem('cart')||'[]');
+
+function loadCart(){
+  const tbody=document.querySelector('#cartTable tbody');
+  tbody.innerHTML='';
+  let total=0;
+  cart.forEach(item=>{
+    let subtotal=item.price*item.qty;
+    total+=subtotal;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${item.name}</td>
+      <td>${item.qty}</td>
+      <td>Rp ${item.price}</td>
+      <td>Rp ${subtotal}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('totalPrice').textContent=total;
+}
+
+// ===== BAYAR SEKARANG =====
+function payNow(){
+  if(cart.length===0){alert("Keranjang kosong!"); return;}
+  
+  const name=document.getElementById('name').value.trim();
+  const address=document.getElementById('address').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const method=document.getElementById('method').value;
+  
+  if(name==='' || address==='' || phone===''){alert("Lengkapi semua data!"); return;}
+
+  // GENERATE KODE PEMBAYARAN
+  let paymentCode='';
+  if(method==="COD"){
+    paymentCode="COD";
+  } else if(cart.length===1){
+    const prod = products.find(p=>p.id===cart[0].id);
+    if(!prod){alert("Produk tidak ditemukan!"); return;}
+    paymentCode = method==="BRIVA" ? prod.brivaCode : prod.bankCode;
+  } else {
+    paymentCode = Math.floor(100000 + Math.random()*900000).toString(); // kode acak 6 digit
+  }
+
+  // SIMPAN KE HISTORY
+  let history=JSON.parse(localStorage.getItem('history')||'[]');
+  history.push({
+    name:name,
+    address:address,
+    phone:phone,
+    method:method,
+    paymentCode:paymentCode,
+    cart:cart,
+    total:cart.reduce((a,b)=>a+b.price*b.qty,0),
+    date:new Date().toLocaleString()
+  });
+  localStorage.setItem('history',JSON.stringify(history));
+
+  // Kosongkan keranjang
+  cart=[];
+  localStorage.setItem('cart',JSON.stringify(cart));
+
+  // Setelah bayar langsung ke invoice
+  localStorage.setItem('lastInvoice', JSON.stringify(history[history.length-1]));
+  window.location.href='invoice.html';
+}
+
+loadCart();
+</script>
+
+</body>
+</html>
